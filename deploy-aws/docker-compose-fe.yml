@@ -1,0 +1,25 @@
+# ============================================================
+# AWS · INSTANCIA DEL FRONTEND  (imagen de Docker Hub, sin clonar ni compilar nada)
+#
+# El navegador solo habla con esta instancia (puerto 80). Su nginx reenvía las llamadas
+# (/ubigeos, /shippings, /addressees, /charges, /api) al backend por su IP PRIVADA.
+#
+# Uso (dentro de la carpeta con este archivo y su .env):
+#   docker compose pull
+#   docker compose up -d
+#   Abrir: http://IP_PUBLICA_DEL_FRONTEND
+#
+# Variables del .env: DOCKERHUB_USER, BE_IP_PRIVADA, BE_PORT, FE_PORT
+# ============================================================
+
+name: valexpress-frontend
+
+services:
+  frontend:
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/valexpress-fe:1.0
+    container_name: valexpress-frontend
+    restart: unless-stopped
+    ports:
+      - "${FE_PORT:-80}:80"
+    environment:
+      BACKEND_URL: http://${BE_IP_PRIVADA:?Falta BE_IP_PRIVADA en el .env}:${BE_PORT:-8080}

@@ -1,0 +1,10 @@
+# Lo que NO se copia a la imagen del backend. Solo necesita pom.xml, mvnw, .mvn y src.
+target/
+.git/
+.idea/
+.vscode/
+*.md
+database/
+frontend/
+docker-compose*.yml
+.env

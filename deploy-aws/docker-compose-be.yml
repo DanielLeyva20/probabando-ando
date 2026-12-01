@@ -1,0 +1,28 @@
+# ============================================================
+# AWS · INSTANCIA DEL BACKEND  (imagen de Docker Hub, sin clonar ni compilar nada)
+#
+# Habla con la base por su IP PRIVADA (172.31.x.x), puerto 1433.
+# Esta instancia es también el PUENTE del túnel SSH hacia la base (SSMS).
+#
+# Uso (dentro de la carpeta con este archivo y su .env):
+#   docker compose pull
+#   docker compose up -d
+#   docker logs --tail 20 valexpress-backend     <- debe decir "Started ValExpressApplication"
+#
+# Variables del .env: DOCKERHUB_USER, MSSQL_SA_PASSWORD, DB_NAME, DB_IP_PRIVADA, BE_PORT
+# ============================================================
+
+name: valexpress-backend
+
+services:
+  backend:
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/valexpress-be:1.0
+    container_name: valexpress-backend
+    restart: unless-stopped
+    ports:
+      - "${BE_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:sqlserver://${DB_IP_PRIVADA:?Falta DB_IP_PRIVADA en el .env}:1433;databaseName=${DB_NAME:-ValExpress};encrypt=true;trustServerCertificate=true
+      DB_USER: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta MSSQL_SA_PASSWORD en el .env}
+      PORT: "8080"

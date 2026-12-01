@@ -1,0 +1,79 @@
+# ============================================================
+# LEVANTAR CON IMÁGENES YA PUBLICADAS EN DOCKER HUB (sin compilar nada).
+# Es lo mismo que docker-compose.yml, pero en vez de construir las imágenes las BAJA.
+# Sirve para la PC del instituto: solo hacen falta este archivo y el .env.
+#
+# Necesita la variable DOCKERHUB_USER (usuario de Docker Hub donde subiste las imágenes), en el .env o en la terminal.
+#
+#   docker compose -f docker-compose.hub.yml pull         (baja las 3 imágenes)
+#   docker compose -f docker-compose.hub.yml up -d        (las levanta: BD -> script -> backend -> frontend)
+#   docker compose -f docker-compose.hub.yml ps
+#   docker compose -f docker-compose.hub.yml down         (apagar; los datos se conservan)
+#   docker compose -f docker-compose.hub.yml down -v      (apagar y BORRAR los datos)
+#
+# Frontend: http://localhost:4200  ·  Swagger: http://localhost:8080/swagger-ui.html  ·  SSMS: 127.0.0.1,1450 (sa)
+# ============================================================
+
+name: valexpress
+
+services:
+  sqlserver:
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/valexpress-db:1.0
+    container_name: valexpress-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta MSSQL_SA_PASSWORD en el .env}
+    ports:
+      - "${DB_PORT:-1450}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  db-init:
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/valexpress-db:1.0
+    container_name: valexpress-db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta MSSQL_SA_PASSWORD en el .env}
+      DB_NAME: ${DB_NAME:-ValExpress}
+    entrypoint: ["/bin/bash", "/init-db.sh"]
+    restart: "no"
+
+  backend:
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/valexpress-be:1.0
+    container_name: valexpress-backend
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    ports:
+      - "${BE_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:sqlserver://sqlserver:1433;databaseName=${DB_NAME:-ValExpress};encrypt=true;trustServerCertificate=true
+      DB_USER: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD}
+      PORT: "8080"
+
+  frontend:
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/valexpress-fe:1.0
+    container_name: valexpress-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FE_PORT:-4200}:80"
+    environment:
+      BACKEND_URL: http://backend:8080
+
+volumes:
+  sqlserver-data:
+    name: valexpress-sqlserver-data
