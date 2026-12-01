@@ -8,38 +8,29 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import jakarta.persistence.*;
-import lombok.Data;
-import tools.jackson.core.util.Separators.Spacing;
-
-import java.time.LocalDateTime;
-
-
-@Entity 
+@Entity
 @Data
-@Table (name = "charge")
-
+@Table(name = "charge")
 public class Charge {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column (nullable = false, length = 30)
+    @Column(nullable = false, length = 30)
+    @NotBlank
     private String names;
 
-    @Column (nullable = false, length = 50)
+    @Column(nullable = false, length = 50)
+    @NotBlank
     private String lastnames;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "Shipping_id")
+    @NotNull
     private Shipping shipping;
-
-    public Object getPrice() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPrice'");
-    }    
 }

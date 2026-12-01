@@ -1,52 +1,50 @@
 package pe.edu.vallegrande.ValExpress.services;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import pe.edu.vallegrande.ValExpress.entity.Ubigeo;
+import pe.edu.vallegrande.ValExpress.repository.UbigeoRepository;
 
-import pe.edu.vallegrande.ValExpress.entity.Ubigeo;
-import pe.edu.vallegrande.ValExpress.repository.UbigeoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.stereotype.Service;
-import pe.edu.vallegrande.ValExpress.entity.Ubigeo;
-import pe.edu.vallegrande.ValExpress.repository.UbigeoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import java.util.List;
-import java.util.Optional;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class UbigeoServices {
-    @Autowired 
+
+    @Autowired
     private UbigeoRepository ubigeoRepository;
-    
-    public List<Ubigeo> listarTodos() {
-        return ubigeoRepository.findAll();
+
+    public List<Ubigeo> listarActivos() {
+        return ubigeoRepository.findByDeletedAtIsNull();
     }
 
-    public Ubigeo guardar(Ubigeo ubigeo) {
-        return ubigeoRepository.save(ubigeo);
+    public Ubigeo guardar(Ubigeo item) {
+        return ubigeoRepository.save(item);
     }
 
-    public Ubigeo actualizar(Integer id, Ubigeo ubigeo) {
-        Ubigeo existente = ubigeoRepository.findById(id).orElseThrow(() -> new RuntimeException("Ubigeo no encontrado"));
-        existente.setCode(ubigeo.getCode());
-        existente.setName(ubigeo.getName());
+    public Ubigeo actualizar(Integer id, Ubigeo item) {
+        Ubigeo existente = ubigeoRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Ubigeo no encontrado"));
+        existente.setDepartment(item.getDepartment());
+        existente.setProvince(item.getProvince());
+        existente.setDistrict(item.getDistrict());
+        existente.setDirection(item.getDirection());
         return ubigeoRepository.save(existente);
     }
 
     public Ubigeo eliminar(Integer id) {
-        Ubigeo existente = ubigeoRepository.findById(id).orElseThrow(() -> new RuntimeException("Ubigeo no encontrado"));
-        ubigeoRepository.delete(existente);
-        return existente;
+        Ubigeo existente = ubigeoRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Ubigeo no encontrado"));
+        existente.setDeletedAt(LocalDateTime.now());
+        return ubigeoRepository.save(existente);
     }
 
     public List<Ubigeo> listarEliminados() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'listarEliminados'");
+        return ubigeoRepository.findByDeletedAtIsNotNull();
     }
 
     public Ubigeo restaurar(Integer id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'restaurar'");
+        Ubigeo existente = ubigeoRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Ubigeo no encontrado"));
+        existente.setDeletedAt(null);
+        return ubigeoRepository.save(existente);
     }
-
 }

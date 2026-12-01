@@ -3,6 +3,7 @@ package pe.edu.vallegrande.ValExpress.controller;
 import pe.edu.vallegrande.ValExpress.entity.Charge;
 import pe.edu.vallegrande.ValExpress.services.ChargeServices;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,12 +21,12 @@ public class ChargeController {
     }
 
     @PostMapping 
-    public Charge crear(@RequestBody Charge charge) {
+    public Charge crear(@Valid @RequestBody Charge charge) {
         return chargeServices.guardar(charge);
     }
 
     @PutMapping ("/{id}")
-    public Charge actualizar(@PathVariable Integer id, @RequestBody Charge charge) {
+    public Charge actualizar(@PathVariable Integer id, @Valid @RequestBody Charge charge) {
         return chargeServices.actualizar(id, charge);
     }
 

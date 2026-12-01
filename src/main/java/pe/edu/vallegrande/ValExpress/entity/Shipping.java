@@ -7,14 +7,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import jakarta.persistence.*;
-import lombok.Data;
-import tools.jackson.core.util.Separators.Spacing;
 
 import java.time.LocalDateTime;
 
@@ -28,26 +25,35 @@ public class Shipping {
     private Integer id;
 
     @Column(nullable = false, length = 50)
+    @NotBlank
     private String code;
 
-    @Column (nullable = false, length = 50)
+    @Column(nullable = false)
     private int weigh;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "Ubigeo_id")
+    @NotNull
     private Ubigeo ubigeo;
 
     @Column(nullable = false, length = 20)
+    @NotBlank
     private String statu;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "Addressee_id")
-    private Addressee addressee;
+    @Column(name = "Addressee_id", nullable = false)
+    @NotNull
+    private Integer addresseeId;
+
+    @PrePersist
+    void asignarFechaCreacion() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
-    
 }

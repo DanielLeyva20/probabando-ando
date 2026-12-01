@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import pe.edu.vallegrande.ValExpress.entity.Shipping;
+import pe.edu.vallegrande.ValExpress.repository.UbigeoRepository;
 import pe.edu.vallegrande.ValExpress.repository.ShippingRepository;
 
 import java.io.BufferedReader;
@@ -27,13 +28,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@Service 
-class ItextClasspathCheck {}
+@Service
 public class ShippingArchivoService {
-    private static final String [] COLUMNAS = {"id", "code", "statu", "deletedAt"};
+
+    private static final String[] COLUMNAS = {"id", "code", "weigh", "statu", "ubigeo_id", "addressee_id"};
 
     @Autowired 
     private ShippingRepository shippingRepository;
+
+    @Autowired
+    private UbigeoRepository ubigeoRepository;
 
     public Map<String, Object> importarExcel(MultipartFile archivo) throws IOException {
         List<String> errores = new ArrayList<>();
@@ -46,9 +50,11 @@ public class ShippingArchivoService {
                 if (fila == null) {
                     continue;
                 }
-                String code = dataFormatter.formatCellValue(fila.getCell(1)).trim();
-                String statu = dataFormatter.formatCellValue(fila.getCell(2)).trim();
-                if (procesarFila(code, statu, errores)) {
+                String[] valores = new String[COLUMNAS.length];
+                for (int c = 0; c < COLUMNAS.length; c++) {
+                    valores[c] = dataFormatter.formatCellValue(fila.getCell(c)).trim();
+                }
+                if (procesarFila(valores, errores)) {
                     importados++;
                 }
             }
@@ -68,11 +74,11 @@ public class ShippingArchivoService {
                     continue;
                 }
                 String[] valores = linea.split("[,;]", -1);
-                if (valores.length < 3) {
+                if (valores.length < COLUMNAS.length) {
                     errores.add("Línea " + numeroFila + ": número insuficiente de columnas");
                     continue;
                 }
-                if (procesarFila(valores[1].trim(), valores[2].trim(), errores)) {
+                if (procesarFila(valores, errores)) {
                     importados++;
                 }
             }
@@ -80,24 +86,35 @@ public class ShippingArchivoService {
         return Map.of("importados", importados, "errores", errores);
     }
 
-    private boolean procesarFila(String code, String statu, List<String> errores) {
-        if (code == null || code.isBlank()) {
+    // valores: id, code, weigh, statu, ubigeo_id, addressee_id
+    private boolean procesarFila(String[] valores, List<String> errores) {
+        String code = valores[1].trim();
+        String statu = valores[3].trim();
+        if (code.isBlank()) {
             errores.add("Código inválido: " + code);
             return false;
         }
-        if (statu == null || statu.isBlank()) {
-            errores.add("Estado inválido: " + statu);
+        if (statu.isBlank()) {
+            errores.add("Estado inválido en " + code);
             return false;
         }
-        Shipping shipping = new Shipping();
-        shipping.setCode(code);
-        shipping.setStatu(statu);
-        shippingRepository.save(shipping);
-        return true;
+        try {
+            Shipping shipping = new Shipping();
+            shipping.setCode(code);
+            shipping.setWeigh(Integer.parseInt(valores[2].trim()));
+            shipping.setStatu(statu);
+            shipping.setUbigeo(ubigeoRepository.getReferenceById(Integer.parseInt(valores[4].trim())));
+            shipping.setAddresseeId(Integer.parseInt(valores[5].trim()));
+            shippingRepository.save(shipping);
+            return true;
+        } catch (RuntimeException e) {
+            errores.add("No se pudo guardar " + code + ": " + e.getMessage());
+            return false;
+        }
     }
 
     public byte[] exportarExcel() throws IOException {
-        List<Shipping> shippings = shippingRepository.findAll();
+        List<Shipping> shippings = shippingRepository.findByDeletedAtIsNull();
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Sheet hoja = workbook.createSheet("Shippings");
 
@@ -110,8 +127,10 @@ public class ShippingArchivoService {
                 Row fila = hoja.createRow(numeroFila++);
                 fila.createCell(0).setCellValue(shipping.getId());
                 fila.createCell(1).setCellValue(shipping.getCode());
-                fila.createCell(2).setCellValue(shipping.getStatu());
-                fila.createCell(3).setCellValue(shipping.getDeletedAt() != null ? shipping.getDeletedAt().toString() : "");
+                fila.createCell(2).setCellValue(shipping.getWeigh());
+                fila.createCell(3).setCellValue(shipping.getStatu());
+                fila.createCell(4).setCellValue(shipping.getUbigeo().getId());
+                fila.createCell(5).setCellValue(shipping.getAddresseeId());
             }
             
             for (int i = 0; i < COLUMNAS.length; i++) {
@@ -123,7 +142,7 @@ public class ShippingArchivoService {
     }
 
     public byte[] exportarPDF() throws IOException {
-        List<Shipping> shippings = shippingRepository.findAll();
+        List<Shipping> shippings = shippingRepository.findByDeletedAtIsNull();
 
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Document documento = new Document();
@@ -142,18 +161,17 @@ public class ShippingArchivoService {
             for (Shipping shipping : shippings) {
                 tabla.addCell(String.valueOf(shipping.getId()));
                 tabla.addCell(shipping.getCode());
+                tabla.addCell(String.valueOf(shipping.getWeigh()));
                 tabla.addCell(shipping.getStatu());
-                tabla.addCell(shipping.getDeletedAt() != null ? shipping.getDeletedAt().toString() : "");
+                tabla.addCell(String.valueOf(shipping.getUbigeo().getId()));
+                tabla.addCell(String.valueOf(shipping.getAddresseeId()));
             }
             documento.add(tabla);
 
             documento.close();
-            ByteArrayOutputStream salida = new ByteArrayOutputStream();
-            return salida.toByteArray();
-        }catch (DocumentException e) {
+            return outputStream.toByteArray();
+        } catch (DocumentException e) {
             throw new IOException("Error al generar el PDF", e);
         }
     }
 }
-
-
