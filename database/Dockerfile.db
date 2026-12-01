@@ -1,0 +1,18 @@
+# ============================================================
+# IMAGEN DE LA BASE DE DATOS = SQL Server + el script SQL ya metido adentro.
+#
+# El script (init/) y init-db.sh quedan DENTRO de la imagen: basta un "docker pull" y la base se arma sola.
+# Esta misma imagen la usan los DOS servicios del compose:
+#   - sqlserver : el motor, que queda corriendo
+#   - db-init   : tarea de una sola vez que corre los scripts y termina
+#
+# Construir (desde esta carpeta):
+#   docker build -f Dockerfile.db -t valexpress-db:1.0 .
+#
+# Versión fijada (CU27): con "2022-latest" Docker baja la última actualización y una más nueva
+# puede dar problemas al arrancar.
+# ============================================================
+FROM mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+
+COPY init /init
+COPY init-db.sh /init-db.sh
