@@ -1,0 +1,28 @@
+header {
+  background: #1f3a5f;
+  color: white;
+  padding: 12px 24px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  padding: 8px 14px;
+  font-size: 15px;
+  display: inline-block;
+}
+
+nav a.activa {
+  background: white;
+  color: #1f3a5f;
+  border-radius: 4px;
+}
+
+main {
+  padding: 16px 24px;
+}

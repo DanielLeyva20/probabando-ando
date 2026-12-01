@@ -1,0 +1,69 @@
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  background: white;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 4px;
+}
+
+input,
+select {
+  padding: 6px;
+  min-width: 150px;
+}
+
+.separado {
+  margin-bottom: 12px;
+}
+
+.mensaje {
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  background: #d9f2e1;
+  color: #14532d;
+}
+
+.mensaje.error {
+  background: #fde2e2;
+  color: #8a1c1c;
+}
+
+.tabla-caja {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th,
+td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: #e8edf3;
+}
+
+.extras {
+  margin-top: 20px;
+  background: white;
+  padding: 12px;
+  border-radius: 6px;
+}

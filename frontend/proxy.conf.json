@@ -1,0 +1,7 @@
+{
+  "/ubigeos": { "target": "http://localhost:8080", "secure": false },
+  "/shippings": { "target": "http://localhost:8080", "secure": false },
+  "/addressees": { "target": "http://localhost:8080", "secure": false },
+  "/charges": { "target": "http://localhost:8080", "secure": false },
+  "/api": { "target": "http://localhost:8080", "secure": false }
+}

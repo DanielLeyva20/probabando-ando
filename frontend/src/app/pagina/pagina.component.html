@@ -1,0 +1,77 @@
+<h2>{{ entidad.titulo }}{{ verEliminados ? ' (eliminados)' : '' }}</h2>
+
+@if (mensaje) {
+  <div class="mensaje" [class.error]="esError">{{ mensaje }}</div>
+}
+
+<!-- Formulario: un campo por cada campo de la tabla -->
+<form #f="ngForm" (ngSubmit)="guardar()">
+  @for (campo of entidad.campos; track campo.nombre) {
+    <label>
+      {{ campo.titulo }}
+      @if (campo.rel) {
+        <select [name]="campo.nombre" [(ngModel)]="formulario[campo.nombre]" required>
+          <option [ngValue]="undefined">-- elegir --</option>
+          @for (item of listas[campo.rel]; track item.id) {
+            <option [ngValue]="item.id">{{ etiqueta(campo.rel, item) }}</option>
+          }
+        </select>
+      } @else {
+        <input [name]="campo.nombre" [type]="campo.tipo || 'text'" [(ngModel)]="formulario[campo.nombre]" required>
+      }
+    </label>
+  }
+  <button type="submit" [disabled]="f.invalid">{{ editandoId ? 'Actualizar' : 'Guardar' }}</button>
+  @if (editandoId) {
+    <button type="button" (click)="cancelar()">Cancelar</button>
+  }
+</form>
+
+@if (entidad.logica) {
+  <button type="button" class="separado" (click)="alternarEliminados()">
+    {{ verEliminados ? 'Ver activos' : 'Ver eliminados' }}
+  </button>
+}
+
+<!-- Tabla -->
+<div class="tabla-caja">
+  <table>
+    <thead>
+      <tr>
+        @for (campo of entidad.campos; track campo.nombre) {
+          <th>{{ campo.titulo }}</th>
+        }
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of filas; track fila.id) {
+        <tr>
+          @for (campo of entidad.campos; track campo.nombre) {
+            <td>{{ valor(fila, campo) }}</td>
+          }
+          <td>
+            @if (verEliminados) {
+              <button type="button" (click)="restaurar(fila.id)">Restaurar</button>
+            } @else {
+              <button type="button" (click)="editar(fila)">Editar</button>
+              <button type="button" (click)="eliminar(fila.id)">Eliminar</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<!-- Solo en Envíos -->
+@if (clave === 'shippings') {
+  <section class="extras">
+    <h3>Importar y exportar envíos</h3>
+    <p>Columnas del archivo: id, code, weigh, statu, ubigeo_id, addressee_id</p>
+    <input type="file" accept=".csv,.xlsx" (change)="elegirArchivo($event)">
+    <button type="button" (click)="importar()">Importar</button>
+    <button type="button" (click)="exportar('excel')">Exportar Excel</button>
+    <button type="button" (click)="exportar('pdf')">Exportar PDF</button>
+  </section>
+}

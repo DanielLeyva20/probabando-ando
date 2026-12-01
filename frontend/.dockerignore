@@ -1,0 +1,9 @@
+# Lo que NO se copia a la imagen del frontend (node_modules se instala dentro con npm ci).
+node_modules/
+dist/
+.angular/
+.vscode/
+.git/
+*.md
+Dockerfile
+.dockerignore

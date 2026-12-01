@@ -1,0 +1,29 @@
+# Configuración de nginx para el frontend. ${BACKEND_URL} la reemplaza Docker al arrancar el contenedor
+# (variable de entorno BACKEND_URL). Los demás $ (como $uri) los usa nginx tal cual.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Permite subir archivos de hasta 10 MB (importar CSV / Excel)
+    client_max_body_size 10m;
+
+    # El navegador llama a estas rutas en este mismo servidor y nginx las reenvía al backend
+    # (por eso no hay problemas de CORS ni hace falta que el navegador conozca la IP del backend).
+    location ~ ^/(ubigeos|shippings|addressees|charges|api)(/|$) {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 60s;
+
+        # IMPORTANTE: no reenviar la cabecera Origin. El navegador la añade en los POST/PUT/DELETE y, si llega al
+        # backend, Spring la trata como una llamada "de otro sitio" (CORS) y responde 403 salvo que el origen esté
+        # permitido. Aquí el navegador y nginx son el mismo origen, así que CORS no hace falta.
+        proxy_set_header Origin "";
+    }
+
+    # Aplicación Angular: cualquier otra ruta devuelve index.html y Angular decide qué pantalla mostrar
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

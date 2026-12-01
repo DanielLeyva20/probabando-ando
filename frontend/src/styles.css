@@ -1,0 +1,13 @@
+/* Estilos globales */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f4f6f8;
+  color: #222;
+}
+
+button {
+  padding: 7px 12px;
+  cursor: pointer;
+  margin-right: 4px;
+}
