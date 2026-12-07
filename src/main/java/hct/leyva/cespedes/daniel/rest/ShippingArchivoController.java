@@ -1,6 +1,8 @@
 package hct.leyva.cespedes.daniel.rest;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,5 +45,15 @@ public class ShippingArchivoController {
     @GetMapping("/exportar/pdf")
     public ResponseEntity<byte[]> exportarPDF() throws IOException {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).body(shippingArchivoService.exportarPDF());
+    }
+
+    // Para descargar desde Swagger o el navegador: lleva Content-Disposition, así se guarda como envios.pdf.
+    // El botón del frontend sigue usando /exportar/pdf (sin esa cabecera).
+    @GetMapping("/exportar/pdf/descargar")
+    public ResponseEntity<byte[]> descargarPDF() throws IOException {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("envios.pdf").build().toString())
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(shippingArchivoService.exportarPDF());
     }
 }
