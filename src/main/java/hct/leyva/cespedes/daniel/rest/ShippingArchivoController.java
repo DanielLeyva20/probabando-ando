@@ -41,6 +41,16 @@ public class ShippingArchivoController {
         return ResponseEntity.ok().contentType(EXCEL).body(shippingArchivoService.exportarExcel());
     }
 
+    // Para descargar desde Swagger o el navegador: lleva Content-Disposition, así se guarda como envios.xlsx.
+    // El botón del frontend sigue usando /exportar/excel (sin esa cabecera).
+    @GetMapping("/exportar/excel/descargar")
+    public ResponseEntity<byte[]> descargarExcel() throws IOException {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("envios.xlsx").build().toString())
+                .contentType(EXCEL)
+                .body(shippingArchivoService.exportarExcel());
+    }
+
     // Sin Content-Disposition: Chrome devuelve 204 vacío al pedir un PDF con fetch/XHR
     @GetMapping("/exportar/pdf")
     public ResponseEntity<byte[]> exportarPDF() throws IOException {
