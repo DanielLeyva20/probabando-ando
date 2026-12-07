@@ -21,8 +21,8 @@ docker compose logs --tail 50 frontend
 | Lo que ves | Causa | Solución |
 |---|---|---|
 | `APPLICATION FAILED TO START ... Web server failed to start. Port 8080 was already in use.` | Otro programa (u otro backend) usa el 8080 | Ver quién: `netstat -ano \| findstr :8080` y cerrarlo con `taskkill /PID <número> /F`. O usa otro puerto: `$env:PORT=8081; .\mvnw.cmd spring-boot:run` |
-| `Unable to find a @SpringBootConfiguration` / `Cannot find main class` | Falta la clase con `@SpringBootApplication` y `main` | Debe existir `ValExpressApplication.java` en `pe.edu.vallegrande.ValExpress` (ver [corregirBE.md](corregirBE.md)) |
-| `NoSuchBeanDefinitionException: No qualifying bean of type '...Service'` / `Consider defining a bean of type` | Falta `@Service` (o `@Repository`) en la clase, o está fuera del paquete de la clase principal | Pon `@Service` y deja la clase dentro de `pe.edu.vallegrande.ValExpress...` |
+| `Unable to find a @SpringBootConfiguration` / `Cannot find main class` | Falta la clase con `@SpringBootApplication` y `main` | Debe existir `ValExpressApplication.java` en `hct.leyva.cespedes.daniel` (ver [corregirBE.md](corregirBE.md)) |
+| `NoSuchBeanDefinitionException: No qualifying bean of type '...Service'` / `Consider defining a bean of type` | Falta `@Service` (o `@Repository`) en la clase, o está fuera del paquete de la clase principal | Pon `@Service` y deja la clase dentro de `hct.leyva.cespedes.daniel...` |
 | `No property 'xxx' found for type 'Entidad'` | Un método del repositorio (`findByXxx`, `existsByXxx`) nombra un campo que la entidad no tiene | Usa el nombre exacto del campo de la entidad (`findByCodeContaining`, no `findByCodigo...`) o borra el método |
 | `Method expects at least 1 arguments but only found 0` | Un método `findByXxxContaining()` sin parámetro | Agrega el parámetro: `findByCodeContaining(String code)` |
 | `Failed to determine a suitable driver class` / `Failed to configure a DataSource: 'url' attribute is not specified` | No se leyó `application.properties` o `DB_URL` está vacía | Revisa que `src/main/resources/application.properties` exista y que no hayas definido `DB_URL=` vacío |

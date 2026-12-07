@@ -44,16 +44,16 @@ Se leen en `src/main/resources/application.properties`; si no las defines usa lo
 
 Ejemplo en PowerShell: `$env:PORT=8081; .\mvnw.cmd spring-boot:run`
 
-## Estructura (`src/main/java/pe/edu/vallegrande/ValExpress/`)
+## Estructura (`src/main/java/hct/leyva/cespedes/daniel/`)
 
 ```text
 ValExpressApplication.java     clase principal (@SpringBootApplication + main)
-config/CorsConfig.java         orígenes permitidos (CORS)
-config/ErrorHandler.java       respuestas 400, 404 y 409 en JSON
-entity/                        Ubigeo, Shipping, Addressee, Charge (tablas de la base)
+rest/CorsConfig.java           orígenes permitidos (CORS)
+rest/ErrorHandler.java         respuestas 400, 404 y 409 en JSON
+model/                         Ubigeo, Shipping, Addressee, Charge (tablas de la base)
 repository/                    acceso a datos (Spring Data JPA)
-services/                      lógica: guardar, actualizar, eliminar (lógico), restaurar; importar y exportar
-controller/                    endpoints REST
+service/                       lógica: guardar, actualizar, eliminar (lógico), restaurar; importar y exportar
+rest/                          endpoints REST (controladores) y configuración (CORS, errores)
 ```
 
 ## Endpoints
