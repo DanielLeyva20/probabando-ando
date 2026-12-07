@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
@@ -30,5 +31,12 @@ public class ErrorHandler {
     public ResponseEntity<Map<String, String>> conflicto(DataIntegrityViolationException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("error", "Dato duplicado, demasiado largo o referencia inexistente"));
+    }
+
+    // Archivo que no se puede leer (por ejemplo un .csv subido al endpoint de Excel)
+    @ExceptionHandler(IOException.class)
+    public ResponseEntity<Map<String, String>> archivoInvalido(IOException e) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("error", "No se pudo leer el archivo. Revisa que sea del tipo correcto (.xlsx o .csv)"));
     }
 }

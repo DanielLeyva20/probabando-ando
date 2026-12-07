@@ -26,12 +26,13 @@ public class ShippingArchivoController {
 
     private final ShippingArchivoService shippingArchivoService;
 
-    @PostMapping("/importar/excel")
+    // consumes = multipart: así Swagger muestra el botón "Choose File" en vez de un JSON
+    @PostMapping(value = "/importar/excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, Object> importarExcel(@RequestParam MultipartFile archivo) throws IOException {
         return shippingArchivoService.importarExcel(archivo);
     }
 
-    @PostMapping("/importar/csv")
+    @PostMapping(value = "/importar/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, Object> importarCSV(@RequestParam MultipartFile archivo) throws IOException {
         return shippingArchivoService.importarCSV(archivo);
     }
